@@ -27,10 +27,13 @@
   <div class="t">SUN Pulse</div>
   <div class="s">Call center workspace</div>
   <a class="btn" id="open" href="https://script.google.com/macros/s/AKfycbwRU5vEMxqpRe8eNaKIMXdYIQQydssxmR9tvgGHv_cDEsdkzA3N-LW6YapAEwTcSa7g/exec">Open SUN Pulse</a>
-  <div class="hint">To put it on your home screen:<br>Chrome menu &#8942; &rarr; Add to Home screen</div>
+  <div class="hint">To put it on your home screen:<br>Chrome menu &#8942; &rarr; Install app</div>
 </div>
 <script>
   var APP = "https://script.google.com/macros/s/AKfycbwRU5vEMxqpRe8eNaKIMXdYIQQydssxmR9tvgGHv_cDEsdkzA3N-LW6YapAEwTcSa7g/exec";
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js').catch(function () {});
+  }
   var standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
   if (standalone) { location.replace(APP); }
 </script>
