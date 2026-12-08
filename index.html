@@ -10,25 +10,29 @@
 <meta name="theme-color" content="#0b1220">
 <style>
   html,body{height:100%;margin:0;background:#0b1220;color:#e8eef7;
-    font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
-    display:flex;align-items:center;justify-content:center}
-  .wrap{text-align:center}
-  img{width:96px;height:96px;border-radius:22px;display:block;margin:0 auto 18px}
-  .t{font-size:17px;font-weight:600;letter-spacing:.2px}
-  .s{font-size:13px;opacity:.6;margin-top:6px}
+    font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+  .wrap{min-height:100%;display:flex;flex-direction:column;align-items:center;
+    justify-content:center;gap:18px;padding:24px;text-align:center}
+  img{width:96px;height:96px;border-radius:22px}
+  .t{font-size:20px;font-weight:650;letter-spacing:.2px}
+  .s{font-size:13px;opacity:.55;margin-top:-8px}
+  a.btn{display:inline-block;margin-top:8px;padding:14px 34px;border-radius:14px;
+    background:#22c55e;color:#06230f;font-weight:700;font-size:16px;text-decoration:none}
+  .hint{font-size:11.5px;opacity:.45;margin-top:14px;line-height:1.6}
 </style>
 </head>
 <body>
 <div class="wrap">
   <img src="sunpulse-192.jpg" alt="SUN Pulse">
   <div class="t">SUN Pulse</div>
-  <div class="s">Opening…</div>
+  <div class="s">Call center workspace</div>
+  <a class="btn" id="open" href="https://script.google.com/macros/s/AKfycbwRU5vEMxqpRe8eNaKIMXdYIQQydssxmR9tvgGHv_cDEsdkzA3N-LW6YapAEwTcSa7g/exec">Open SUN Pulse</a>
+  <div class="hint">To put it on your home screen:<br>Chrome menu &#8942; &rarr; Add to Home screen</div>
 </div>
 <script>
-  var APP_URL = "https://script.google.com/macros/s/AKfycbwRU5vEMxqpRe8eNaKIMXdYIQQydssxmR9tvgGHv_cDEsdkzA3N-LW6YapAEwTcSa7g/exec";
-  if (APP_URL && APP_URL.indexOf("__") !== 0) {
-    location.replace(APP_URL);
-  }
+  var APP = "https://script.google.com/macros/s/AKfycbwRU5vEMxqpRe8eNaKIMXdYIQQydssxmR9tvgGHv_cDEsdkzA3N-LW6YapAEwTcSa7g/exec";
+  var standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+  if (standalone) { location.replace(APP); }
 </script>
 </body>
 </html>
