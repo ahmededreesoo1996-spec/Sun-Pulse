@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SUN Pulse</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="sunpulse-192.png">
+<link rel="apple-touch-icon" href="sunpulse-192.png">
+<meta name="theme-color" content="#0b1220">
+<style>
+  html,body{height:100%;margin:0;background:#0b1220;color:#e8eef7;
+    font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+    display:flex;align-items:center;justify-content:center}
+  .wrap{text-align:center}
+  img{width:96px;height:96px;border-radius:22px;display:block;margin:0 auto 18px}
+  .t{font-size:17px;font-weight:600;letter-spacing:.2px}
+  .s{font-size:13px;opacity:.6;margin-top:6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <img src="sunpulse-192.png" alt="SUN Pulse">
+  <div class="t">SUN Pulse</div>
+  <div class="s">Opening…</div>
+</div>
+<script>
+  var APP_URL = "https://script.google.com/macros/s/AKfycbwRU5vEMxqpRe8eNaKIMXdYIQQydssxmR9tvgGHv_cDEsdkzA3N-LW6YapAEwTcSa7g/exec";
+  if (APP_URL && APP_URL.indexOf("__") !== 0) {
+    location.replace(APP_URL);
+  }
+</script>
+</body>
+</html>
