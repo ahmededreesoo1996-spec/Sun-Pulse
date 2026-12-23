@@ -4,9 +4,14 @@
 /*@@SP-A-START*/
 var S = { boot: null, page: 'dashboard', data: {}, filters: {}, lang: 'ar', token: null, me: null, users: [] };
 /** This file's own version. Shown next to the build string so a half-updated deploy is visible. */
-var SCRIPT_BUILD = 'v8.13';
+var SCRIPT_BUILD = 'v8.15';
 try { S.lang = localStorage.getItem('sp_lang') || 'en'; } catch (e) {}
-S.token='SUN_SESSION_PLACEHOLDER'; try { localStorage.removeItem('sp_tok'); } catch(e) {}
+S.token='SUN_SESSION_PLACEHOLDER';
+/* v8.15: the same document is served to everyone now. When there is no session the Worker leaves
+   the placeholder in place, so it is not a token: the login screen shows and nothing is fetched.
+   Written as a partial match so a server that replaces the literal cannot also rewrite this line. */
+if (S.token && S.token.indexOf('SESSION_PLACEHOLDER') >= 0) S.token = '';
+try { localStorage.removeItem('sp_tok'); } catch(e) {}
 
 /* ===== v7.72: light / dark theme =====
    One attribute on <html> switches the palette; every colour in the theme reads a token, so the
@@ -258,7 +263,7 @@ var T = {
   signOutFailed: { ar: 'تعذر تسجيل الخروج، والجلسة لسه شغالة. جرب تاني.', en: "Sign-out didn't go through, so you're still signed in. Try again." },
   usernameL: { ar: 'اسم المستخدم', en: 'Username' }, passwordL: { ar: 'الباسورد', en: 'Password' },
   loginSub: { ar: 'ادخل باسم المستخدم والباسورد اللي المدير اداهم لك', en: 'Use the username and password your manager gave you' },
-  loginBad: { ar: 'تعذر تسجيل الدخول. حاول مرة أخرى.', en: "Sign-in didn't go through. Please try again." },
+  loginBad: { ar: 'راجع اسم المستخدم وكلمة المرور.', en: 'Check your username and password.' },
   loginTryAgain: { ar: 'تعذر تسجيل الدخول. حاول مرة أخرى.', en: "Sign-in didn't go through. Please try again." },
   showPassword: { ar: 'إظهار كلمة المرور', en: 'Show password' }, hidePassword: { ar: 'إخفاء كلمة المرور', en: 'Hide password' },
   loginLocked: { ar: 'محاولات دخول غلط كتير. استنى 15 دقيقة وجرب تاني', en: 'Too many wrong attempts. Try again in 15 minutes' },
@@ -3897,7 +3902,7 @@ function loginShowEmptyError() {
   else if (p) p.focus();
 }
 
-function loginShowFailure(userValue) {
+function loginShowFailure(userValue, answer) {
   var u = document.getElementById('lg_user');
   var p = document.getElementById('lg_pass');
   var b = document.getElementById('lg_btn');
@@ -3907,7 +3912,10 @@ function loginShowFailure(userValue) {
   if (p) p.value = '';
   if (b) { b.disabled = false; b.removeAttribute('aria-busy'); b.textContent = t('signIn'); }
   if (form) form.removeAttribute('aria-busy');
-  if (err) { err.textContent = t('loginTryAgain'); err.hidden = false; }
+  var key = 'loginTryAgain';
+  if (answer && answer.status === 429) key = 'loginLocked';
+  else if (answer && answer.error === 'bad') key = 'loginBad';
+  if (err) { err.textContent = t(key); err.hidden = false; }
   var shell = document.getElementById('sp-pass-shell');
   if (shell && !loginPrefersReducedMotion()) {
     if (shell._spFlingTimer) window.clearTimeout(shell._spFlingTimer);
@@ -4012,17 +4020,29 @@ function doLogin() {
   var form = document.getElementById('sp-login-form');
   if (form) form.setAttribute('aria-busy', 'true');
   if (b) { b.disabled = true; b.setAttribute('aria-busy', 'true'); b.textContent = t('loading'); }
-  rawCall('api_login', [user, pass]).then(function (r) {
-    r = r || {};
-    if (!r.ok || !r.token) { loginShowFailure(userOriginal); return; }
-    S.token = r.token;
-    try { localStorage.setItem('sp_tok', r.token); } catch (e) {}
+  /* v8.15: the password is checked by the Worker, never here. /login is the one route that takes
+     credentials without a session; it answers {ok,token,user} and sets the HttpOnly session cookie
+     that every later call needs. This page asks for nothing until that answer says ok. */
+  fetch('/login', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    credentials: 'same-origin',
+    signal: (typeof AbortSignal !== 'undefined' && AbortSignal.timeout) ? AbortSignal.timeout(30000) : undefined,
+    body: JSON.stringify({ fn: 'api_login', args: [user, pass] })
+  }).then(function (r) {
+    if (!r.ok) return { status: r.status };
+    return r.json();
+  }).then(function (d) {
+    d = d || {};
+    if (!d.ok || !d.token) { loginShowFailure(userOriginal, d); return; }
+    S.token = d.token;
+    try { localStorage.setItem('sp_tok', d.token); } catch (e) {}
     var keepLoginOverlay = playLoginExit();
     if (p) p.value = '';
     // v7.66: the welcome card names him with the display name from the Users tab, carried here by
     // the login answer. Only this path passes a name, so a refresh or a return to the page inside
     // the session cannot show the card a second time.
-    startApp(keepLoginOverlay, (r.user && (r.user.fullName || r.user.name)) || '');
+    startApp(keepLoginOverlay, (d.user && (d.user.fullName || d.user.name)) || '');
   }).catch(function () {
     loginShowFailure(userOriginal);
   });
