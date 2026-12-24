@@ -75,9 +75,9 @@ sha256 `e1a7514b1c45a696efa872ac288b8073c8d6442f5a30d3f9bd7d0d66d1411877`, `node
 It is rebuilt on today's live bundle, not the v53 build that was tested: the sandbox was recycled
 overnight and the original artifact went with it. Two consequences to know:
 
-- the date gate has NOT been run on this file, because `check-dates.mjs` was lost in the same
-  reset and it came from you, not from me. **Re-supply it before the next release** - both
-  `sunpulse-deploy.sh` and `sunpulse-release.sh` refuse to run without it.
+- the date gate was lost in the same reset and has since been recovered; it was re-run on this
+  bundle on 24 Dec and passes. Both `sunpulse-deploy.sh` and `sunpulse-release.sh` refuse to run
+  without the gate, so keep `check-dates.mjs` next to them.
 - the auth behaviour itself was proven on v53, whose auth code is byte-identical to v54's
   (the one-page change touched only the `/` serving branch and the gate document).
 
